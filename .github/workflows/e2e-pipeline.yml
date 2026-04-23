@@ -1,0 +1,66 @@
+name: E2E — Playwright Test Suite
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:        # allow manual triggers from the Actions UI
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true  # cancel stale PR runs when new commits push
+
+jobs:
+  test:
+    name: "E2E | ${{ matrix.browser }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false        # let all browsers finish even if one fails
+      matrix:
+        browser: [chromium, firefox]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers and OS dependencies
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Copy environment configuration
+        run: cp .env.example .env
+        # In a real deployment, replace with:
+        # run: echo "BASE_URL=${{ secrets.BASE_URL }}" >> .env
+        #      echo "HRMS_USERNAME=${{ secrets.HRMS_USERNAME }}" >> .env
+        #      echo "HRMS_PASSWORD=${{ secrets.HRMS_PASSWORD }}" >> .env
+
+      - name: Run Playwright tests (${{ matrix.browser }})
+        run: npx playwright test --project=${{ matrix.browser }}
+        env:
+          CI: "true"
+
+      - name: Upload Playwright HTML report
+        if: always()          # upload even on test failure for post-mortem analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload test result traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.browser }}
+          path: test-results/
+          retention-days: 7
