@@ -107,7 +107,6 @@ export class EmployeeManagementPage extends BasePage {
     // Let the autocomplete API call resolve before submitting the outer form
     await this.page.waitForTimeout(600);
 
-    // Select the first suggestion if one appears
     const suggestion = this.page.locator('.oxd-autocomplete-option').first();
     if (await suggestion.isVisible({ timeout: 3_000 }).catch(() => false)) {
       await suggestion.click();

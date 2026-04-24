@@ -1,0 +1,13 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+# Auth state — contains session tokens; never commit
+.auth/user.json
+
+# Environment secrets
+.env
+
+# macOS
+.DS_Store

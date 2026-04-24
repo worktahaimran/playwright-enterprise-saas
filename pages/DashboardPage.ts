@@ -26,8 +26,8 @@ export class DashboardPage extends BasePage {
   }
 
   async getLoggedInUsername(): Promise<string> {
-    const handle = this.page.locator('.oxd-userdropdown-name');
-    await handle.waitFor({ state: 'visible' });
-    return (await handle.textContent()) ?? '';
+    const usernameDisplay = this.page.locator('.oxd-userdropdown-name');
+    await usernameDisplay.waitFor({ state: 'visible' });
+    return (await usernameDisplay.textContent()) ?? '';
   }
 }
